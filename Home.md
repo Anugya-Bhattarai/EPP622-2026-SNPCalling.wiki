@@ -43,8 +43,8 @@ In nano file
          fastqc -t 2 $file -o . #fastqc on all files in reads folder, thread = 2 and save output in current folder
    done
 ```
+```
 bash fastqc.sh
-
 #ran multiqc for fastqc output files present in the current directory
 
 multiqc . 
