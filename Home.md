@@ -150,51 +150,143 @@ This gives the total reads, then the total bases, then the average read length f
 
 ### Results
 
-MultiQC report path and name: `_______`
+MultiQC report path and name: `lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/fastp/fastp_trimmed/multiqc_report_trimmed.html 
+`
 
 For each sample, report R1 + R2. Use the reference genome size above to calculate coverage.
 
 | Sample | Reads before | Reads after | Mean length before | Mean length after |
 | --- | --- | --- | --- | --- |
-| A | \- | \- | \- | \- |
-| B | \- | \- | \- | \- |
-| C | \- | \- | \- | \- |
-| D | \- | \- | \- | \- |
+| A | 1609300| 1609300 | 150.0 | 150.0 |
+| B | 321860 | 321860 | 150 | 150 |
+| C | 1609300 | 1577258 | 150 | 125.9 |
+| D | 1609300 | 1609300 | 150 | 150 |
 
 ## Step 3: Alignment (bwa-mem2 + samtools)
 
-### Commands
-Comments 
+```
+mkdir mapping #in snpcalling_project
+cd mapping
+nano bwamem
+
+ Loop over every trimmed R1 file.
+for R1 in ../fastp/fastp_trimmed/*_R1.trimmed.fastq.gz
+do
+    # Get R2 name by switching R1 with R2, retaining the full path
+    R2="${R1/_R1/_R2}"
+
+    # Find the short sample name - no path
+    # first, extract the filename from a full file path.
+    # The ## tells Bash to find the longest possible match from
+    # the beginning of the string and delete it.
+    # The */ matches any text ending with a forward slash.
+    SAMPLE="${R1##*/}"
+    # second, remove _R1.trimmed.fastq.gz from the file name
+    SAMPLE="${SAMPLE%_R1.trimmed.fastq.gz}"
+
+    echo "$R1"
+    echo "$R2"
+    echo "$SAMPLE"
+
+    bwa-mem2 mem \
+        ../ref/sacCer3.fa \
+        -R "@RG\tID:${SAMPLE}\tSM:${SAMPLE}\tPL:ILLUMINA" \
+        -t 2 \
+	$R1 \
+	$R2 \
+      | samtools sort \
+        -@ 2 \
+        -o ${SAMPLE}.sorted.bam \
+        -
+
+    ## Build an index
+    samtools index "${SAMPLE}.sorted.bam"
+
+done
+```
+In terminal
+```
+bash bwamem.sh
+```
+to run multiqc
+```
+nano multiqc.sh
+```
 
 ```
-commands
-```
+for bamfile in *bam
+do
+	# The ${VAR%pattern} syntax removes "pattern" from the END of the value.
+	SAMPLE=${bamfile%.sorted.bam}
+	echo $SAMPLE
 
+	samtools stats -@ 2 $bamfile > $SAMPLE.stats.txt
+	samtools flagstat -@ 2 $bamfile > $SAMPLE.flagstat.txt
+	samtools coverage $bamfile > $SAMPLE.coverage.txt
+
+done
+```
+In terminal
+
+```
+bash multiqc.sh
+multiqc .
+```
 
 ### Results
 
-MultiQC report path and name: `_______`
+MultiQC report path and name: `lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/mapping/multiqc_bwamem_report.html
+`
 
 | Sample | % mapped | % properly paired | Mean depth |
 | --- | --- | --- | --- |
-| A | \- | \- | \- |
-| B | \- | \- | \- |
-| C | \- | \- | \- |
-| D | \- | \- | \- |
+| A | 100| 100| 20.0|
+| B | 100 | 100 | 4.0 |
+| C | 100 | 100 | 16.4 |
+| D | 100 | 100 | 19.1 |
 
 ## Step 4: Variant Calling (bcftools mpileup + call)
 
-### Commands
+```
+mkdir bcftools
+cd bcftools
 
-Comments 
+#make a list of BAM files that points to the bam files folder
+ls ../mapping/*.sorted.bam > bam_list.txt
+
+nano variant_calling.sh
+
+module load bcftools/1.19-gcc
+
+bcftools mpileup \
+  -Ou \
+  -q 5 \
+  -b bam_list.txt \
+  -f ../ref/sacCer3.fa \
+  -a AD,ADF,ADR,DP,SP | \
+bcftools call \
+  -m \
+  -v \
+  --ploidy 1 \
+  -Oz \
+  -o snpcalling_project.raw.vcf.gz
 
 ```
-commands
+```
+bash variant_calling.sh
+
+bcftools index -t snpcalling_project.raw.vcf.gz
+
+bcftools stats snpcalling_project.raw.vcf.gz > snpcalling_project.raw.stats.txt
+
+grep "^SN" snpcalling_project.raw.stats.txt
+
 ```
 
 ### Results
 
-bcftools stats report path and name: `_______`
+bcftools stats report path and name: `/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/bcftools/snpcalling_project.raw.stats.txt 
+`
 
 ## Step 5: Filtering (bcftools filter)
 
@@ -208,7 +300,10 @@ Stringent: exclude variants with a QUAL less than 30 or less than 10 total read 
 
 ```bash
 #filtering gentle
+bcftools filter -e 'QUAL<20 || INFO/DP<5' -Oz -o gentle.vcf.gz snpcalling_project.raw.vcf.gz
+
 #filtering stringent
+bcftools filter -e 'QUAL<30 || INFO/DP<10 || INFO/MQ<40' -Oz -o stringent.vcf.gz snpcalling_project.raw.vcf.gz
 ```
 
 ```bash
