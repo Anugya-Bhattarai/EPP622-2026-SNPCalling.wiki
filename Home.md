@@ -6,21 +6,28 @@
 
 **Each command needs a comment.** What are you running and why? No need to be too long, but something like "Running FastQC to check the quality of the reads."
 
-Your Name: -
+Your Name: ANUGYA BHATTARAI
 
-Server: -
+Server: SPHINX
 
-Repository URL: -
+Repository URL: 
 
 ## Setup
 
 Create directory and symbolically link provided files.
 
-```bash
-commands
+```
+cd /lustre/isaac24/proj/UTK0505/abhatt18/analyses 
+mkdir snpcalling_project
+cd snpcalling_project
+ln -s /lustre/isaac24/proj/UTK0505/test2/ref
+ ln -s /lustre/isaac24/proj/UTK0505/test2/reads
+
 ```
 
 ## Step 1: Quality Control (FastQC + MultiQC)
+
+snps conda envrionment from class was used to run all the downstream pipelines
 
 ### Commands
 
