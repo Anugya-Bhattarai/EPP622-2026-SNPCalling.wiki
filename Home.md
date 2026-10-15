@@ -29,12 +29,26 @@ ln -s /lustre/isaac24/proj/UTK0505/test2/ref
 
 snps conda envrionment from class was used to run all the downstream pipelines
 
-### Commands
-
-Comments 
-
 ```
-commands
+#in snpcalling_project
+mkdir fastqc 
+cd fastqc
+nano fastqc.sh
+#In nano file        
+ for file in ../reads/*fastq.gz
+    do
+         fastqc -t 2 $file -o . #fastqc on all files in reads folder, thread = 2 and save output in current folder
+   done
+
+bash fastqc.sh
+
+#ran multiqc for fastqc output files present in the current directory
+
+multiqc . 
+
+#In a new terminal in my home computer, saved the report using
+
+scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/fastqc/multiqc_report.html .
 ```
 
 MultiQC gives a rounded number for total reads and does not report total bases per sample. To find out those numbers use this:
