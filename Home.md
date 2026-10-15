@@ -74,10 +74,10 @@ For each sample, report R1 + R2.
 
 | Sample | Total reads | Total bases | Quality issues? |
 | --- | --- | --- | --- |
-| A | \- | \- | \- |
-| B | \- | \- | \- |
-| C | \- | \- | \- |
-| D | \- | \- | \- |
+| A | 1609300 | 241395000 | Best Quality |
+| B | 321860 | 48279000 | Low coverage |
+| C | 1609300 | 241395000 | Adapter and PolyG |
+| D | 1609300 | 241395000 | Low quality |
 
 ## Step 2: Read Trimming and Filtering (fastp)
 
@@ -85,12 +85,59 @@ WARNING: Because these reads are simulated, fastp fails to identify that they ne
 
 ADVICE: Its easier to compare the reads pre and post trimming if you run multiqc on the results of fastqc of the trimmed files (and do not use the .json files from fastp).
 
-### Commands
-
-Comments 
+In snpcalling_project directory make a new directory called `fastp` 
 
 ```
-commands
+mkdir fastp
+cd fastp
+#symlinked the reads:
+ln -s ../reads/*gz .
+
+mkdir fastp_trimmed
+
+nano fastp.sh
+```
+```
+for R1 in *_R1.fastq.gz
+do
+basename=$(echo "$R1" | sed 's/_R1.fastq.gz//')
+echo $R1
+echo $basename
+
+fastp --in1 ${basename}_R1.fastq.gz \
+--out1 fastp_trimmed/${basename}_R1.trimmed.fastq.gz \  #directed to trimmed folder
+--in2 ${basename}_R2.fastq.gz \
+--out2 fastp_trimmed/${basename}_R2.trimmed.fastq.gz \
+--detect_adapter_for_pe \
+--trim_poly_g \  #added the adapter flag
+--thread 2 \
+--json fastp_trimmed/${basename}.fastp.json \
+--html fastp_trimmed/${basename}.fastp.html
+
+done
+```
+Now running the fastqc and multiqc again:
+
+In same folder made fastqc_trimmed.sh
+```
+nano fastqc_trimmed.sh
+```
+```
+for file in *.trimmed.fastq.gz
+do
+    fastqc -t 2 $file -o . #fastqc on all files in trimmed folder, thread = 2 and save output in current folder
+done
+```
+```
+bash fastqc_trimmed.sh
+multiqc .
+```
+In local computer:
+```
+~$ scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/fastp/fastp_trimmed/multiqc_report_trimmed.html ~/Documents/EPP_622
+multiqc_report_trimmed.html       
+```
+
 ```
 
 MultiQC gives a rounded number for total reads and does not report total bases per sample. To find out those numbers use this:
