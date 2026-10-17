@@ -10,16 +10,21 @@ Your Name: ANUGYA BHATTARAI
 
 Server: SPHINX
 
-Repository URL: 
+Repository URL: https://github.com/Anugya-Bhattarai/EPP622-2026-SNPCalling/wiki
 
 ## Setup
 
 Create directory and symbolically link provided files.
 
 ```
+# Navigate to the analyses project directory
 cd /lustre/isaac24/proj/UTK0505/abhatt18/analyses 
+
+# Create main directory for the SNP calling project
 mkdir snpcalling_project
 cd snpcalling_project
+
+# Symbolically link reference genome and raw FASTQ read directories
 ln -s /lustre/isaac24/proj/UTK0505/test2/ref
 ln -s /lustre/isaac24/proj/UTK0505/test2/reads
 
@@ -27,10 +32,8 @@ ln -s /lustre/isaac24/proj/UTK0505/test2/reads
 
 ## Step 1: Quality Control (FastQC + MultiQC)
 
-snps conda envrionment from class was used to run all the downstream pipelines
-
-
-In snpcalling_project
+snps conda envrionment from class was used to run all the downstream pipelines.
+In snpcalling_project:
 ```
 mkdir fastqc 
 cd fastqc
@@ -38,23 +41,25 @@ nano fastqc.sh
 ```
 In nano file        
 ```
+# Run FastQC on all paired-end FASTQ files in the raw reads directory
  for file in ../reads/*fastq.gz
     do
          fastqc -t 2 $file -o . #fastqc on all files in reads folder, thread = 2 and save output in current folder
    done
 ```
 ```
+# Execute FastQC quality assessment
 bash fastqc.sh
-#ran multiqc for fastqc output files present in the current directory
 
+#ran multiqc for fastqc output files present in the current directory
 multiqc . 
 ```
-In a new terminal in my home computer, saved the report using
+To view the HTML report locally on local machine terminal
 ```
 scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/fastqc/multiqc_report.html .
 ```
 
-MultiQC gives a rounded number for total reads and does not report total bases per sample. To find out those numbers use this:
+Calculate exact total reads, total bases, and average read lengths per sample
 
 ```
 for f in *.fastq.gz; do
@@ -63,14 +68,10 @@ for f in *.fastq.gz; do
 done | column -t
 ```
 
-This gives the total reads, then the total bases, then the average read length for each file.
-
 ### Results
 
 MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/fastqc/multiqc_report.html`
 
-One sample has adapter and polyG issues, one sample has low quality, one sample has low coverage, and one is problem free. Label each sample below with its quality issues.
-For each sample, report R1 + R2.
 
 | Sample | Total reads | Total bases | Quality issues? |
 | --- | --- | --- | --- |
@@ -81,15 +82,12 @@ For each sample, report R1 + R2.
 
 ## Step 2: Read Trimming and Filtering (fastp)
 
-WARNING: Because these reads are simulated, fastp fails to identify that they need poly-G tail trimming. Turn that on with a flag.
-
-ADVICE: Its easier to compare the reads pre and post trimming if you run multiqc on the results of fastqc of the trimmed files (and do not use the .json files from fastp).
-
 In snpcalling_project directory make a new directory called `fastp` 
 
 ```
 mkdir fastp
 cd fastp
+
 #symlinked the reads:
 ln -s ../reads/*gz .
 
@@ -97,13 +95,18 @@ mkdir fastp_trimmed
 
 nano fastp.sh
 ```
+In `fastp.sh`
+
 ```
+# Loop through all R1 raw read files and process paired-end reads with fastp
 for R1 in *_R1.fastq.gz
 do
+# Extract base sample name without path or extension
 basename=$(echo "$R1" | sed 's/_R1.fastq.gz//')
 echo $R1
 echo $basename
 
+# Run fastp with automatic adapter detection and polyG tail trimming
 fastp --in1 ${basename}_R1.fastq.gz \
 --out1 fastp_trimmed/${basename}_R1.trimmed.fastq.gz \  #directed to trimmed folder
 --in2 ${basename}_R2.fastq.gz \
@@ -116,18 +119,25 @@ fastp --in1 ${basename}_R1.fastq.gz \
 
 done
 ```
-Now running the fastqc and multiqc again:
+Execute `fastp.sh`:
+```
+bash fastp.sh
+```
 
+Now running the fastqc and multiqc again:
 In same folder made fastqc_trimmed.sh
 ```
 nano fastqc_trimmed.sh
 ```
+In `fastqc_trimmed.sh`:
+
 ```
 for file in *.trimmed.fastq.gz
 do
     fastqc -t 2 $file -o . #fastqc on all files in trimmed folder, thread = 2 and save output in current folder
 done
 ```
+Ran Fastqc and Multiqc
 ```
 bash fastqc_trimmed.sh
 multiqc .
@@ -137,7 +147,7 @@ In local computer:
 ~$ scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/fastp/fastp_trimmed/multiqc_report_trimmed.html ~/Documents/EPP_622
 multiqc_report_trimmed.html       
 ```
-MultiQC gives a rounded number for total reads and does not report total bases per sample. To find out those numbers use this:
+Calculate the total reads, then the total bases, then the average read length for each file.
 
 ```
 for f in *.fastq.gz; do
@@ -146,14 +156,10 @@ for f in *.fastq.gz; do
 done | column -t
 ```
 
-This gives the total reads, then the total bases, then the average read length for each file.
-
 ### Results
 
-MultiQC report path and name: `lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/fastp/fastp_trimmed/multiqc_report_trimmed.html 
-`
+MultiQC report path and name: `lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/fastp/fastp_trimmed/multiqc_report_trimmed.html` 
 
-For each sample, report R1 + R2. Use the reference genome size above to calculate coverage.
 
 | Sample | Reads before | Reads after | Mean length before | Mean length after |
 | --- | --- | --- | --- | --- |
@@ -169,7 +175,8 @@ mkdir mapping #in snpcalling_project
 cd mapping
 nano bwamem
 
- Loop over every trimmed R1 file.
+#Loop over every trimmed R1 file.
+# Align trimmed paired-end reads to reference genome, add read groups, and sort BAM files
 for R1 in ../fastp/fastp_trimmed/*_R1.trimmed.fastq.gz
 do
     # Get R2 name by switching R1 with R2, retaining the full path
@@ -212,7 +219,7 @@ to run multiqc
 ```
 nano multiqc.sh
 ```
-
+In multiqc.sh:
 ```
 for bamfile in *bam
 do
@@ -255,9 +262,13 @@ cd bcftools
 ls ../mapping/*.sorted.bam > bam_list.txt
 
 nano variant_calling.sh
+```
+In variant_calling.sh:
 
+```
 module load bcftools/1.19-gcc
 
+# Align trimmed paired-end reads to reference genome, add read groups, and sort BAM files
 bcftools mpileup \
   -Ou \
   -q 5 \
@@ -267,7 +278,6 @@ bcftools mpileup \
 bcftools call \
   -m \
   -v \
-  --ploidy 1 \
   -Oz \
   -o snpcalling_project.raw.vcf.gz
 
@@ -275,10 +285,13 @@ bcftools call \
 ```
 bash variant_calling.sh
 
+# Index the raw VCF file
 bcftools index -t snpcalling_project.raw.vcf.gz
 
+# Generate summary statistics for the raw callset
 bcftools stats snpcalling_project.raw.vcf.gz > snpcalling_project.raw.stats.txt
 
+# Display Summary Numbers (SN) section of raw variant statistics
 grep "^SN" snpcalling_project.raw.stats.txt
 
 ```
@@ -292,11 +305,11 @@ bcftools stats report path and name: `/lustre/isaac24/proj/UTK0505/abhatt18/anal
 
 ### Commands
 
-I am going to try a gentle filtering and more stingent filtering. (WARNING: These are different filters than what we have seen in class.)
+Two filtering thresholds were evaluated:
 
-Gentle: exclude variants with a QUAL less than 20 or less than 5 total read depth across all samples.
+Gentle: Exclude variants with quality score QUAL < 20 OR total depth INFO/DP < 5.
 
-Stringent: exclude variants with a QUAL less than 30 or less than 10 total read depth across all samples or a site level mapping quality (root mean square) of less than 40
+Stringent: Exclude variants with QUAL < 30 OR total depth INFO/DP < 10 OR root mean square mapping quality INFO/MQ < 40.
 
 ```bash
 #filtering gentle
@@ -304,8 +317,27 @@ bcftools filter -e 'QUAL<20 || INFO/DP<5' -Oz -o gentle.vcf.gz snpcalling_projec
 
 #filtering stringent
 bcftools filter -e 'QUAL<30 || INFO/DP<10 || INFO/MQ<40' -Oz -o stringent.vcf.gz snpcalling_project.raw.vcf.gz
-```
 
+# Create script to index and generate stats for filtered callsets
+nano stats.sh
+```
+In stats.sh:
+
+```
+# Index filtered VCF files
+bcftools index -t gentle.vcf.gz
+bcftools index -t stringent.vcf.gz
+
+# Generate stats for gentle and stringent callsets
+bcftools stats gentle.vcf.gz > gentle.stats.txt
+bcftools stats stringent.vcf.gz > stringent.stats.txt
+
+# Extract Summary Numbers for verification
+grep "^SN" gentle.stats.txt
+grep "^SN" stringent.stats.txt
+
+bash stats.sh
+```
 ### Results
 
 bcftools stats report path and name for gentle filtering: `/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/bcftools/gentle.vcf.gz
@@ -313,23 +345,7 @@ bcftools stats report path and name for gentle filtering: `/lustre/isaac24/proj/
 
 bcftools stats report path and name: for stringent filtering: `/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/bcftools/stringent.vcf.gz`
 
-To get stats in same place
-```
-nano stats.sh
 
-bcftools index -t gentle.vcf.gz
-bcftools index -t stringent.vcf.gz
-
-bcftools stats gentle.vcf.gz > gentle.stats.txt
-bcftools stats stringent.vcf.gz > stringent.stats.txt
-
-grep "^SN" gentle.stats.txt
-grep "^SN" stringent.stats.txt
-
-bash stats.sh
-
-
-```
 
 | VCF | number of SNPs |
 | --- | --- |
@@ -352,6 +368,7 @@ cp /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf .
 evaluate_snps_v4.py:
 
 ```bash
+# Benchmark raw, gently filtered, and stringently filtered callsets against ground truth
 python3 evaluate_snps_v4.py --truth truth_snps.vcf --calls snpcalling_project.raw.vcf.gz --all-samples --tag raw --outdir eval_raw
 python3 evaluate_snps_v4.py --truth truth_snps.vcf --calls gentle.vcf.gz --all-samples --tag gentle --outdir eval_gentle
 python3 evaluate_snps_v4.py --truth truth_snps.vcf --calls stringent.vcf.gz --all-samples --tag strict --outdir eval_stringent
@@ -363,6 +380,7 @@ python3 evaluate_snps_v4.py --truth truth_snps.vcf --calls stringent.vcf.gz --al
 From `this folder` that holds all my analysis, here is the directory structure (paste the output of: `tree .`):
 
 ```
+# Display output benchmarking summary tables
 cat eval_raw/summary_all_runs.tsv eval_gentle/summary_all_runs.tsv eval_stringent/summary_all_runs.tsv
 
 ```
@@ -390,7 +408,11 @@ Minimum one paragraph each.
 
 > How did samples differ from each other in read count versus in read quality? Why does each matter for SNP calling?
 
+Read count determines how deep the genome is covered overall while read quality shows how accurately bases are called and sequence fidelity. In our data set Samples A, C and D all had read counts (1,609,300 paired reads give about 20x depth) but Sample B had low coverage (321,860 paired reads give about 4x depth). Regarding read quality Sample A acted as high-quality control data. Sample C had adapter contamination and poly‑G tailing. Sample D had base‑call error rates across reads. Read count is critical for SNP calling because enough depth makes sure both alleles at a locus appear times giving statistical confidence to separate real biological variants from random noise. High read quality is equally important because sequencing errors, such as low Phred scores or synthetic artifacts, like poly‑G runs or uncleaved adapter sequences misalign to the reference genome creating mismatches that variant callers think are true single nucleotide polymorphisms.
+
 > What are the relative merits and drawbacks of filtering? Interpret the above chart in terms of the original quality issues, and how those yielded different outcomes. When is filtering a good idea vs when it is it a bad idea? Think specifically about false positives vs false negatives.
+
+Filtering represents an inherent trade-off between precision (minimizing false positives) and recall (minimizing false negatives). In the benchmarking results, raw unfiltered callsets for lower-quality or low-coverage samples contained notable false positives: Sample B had 23 FPs due to low coverage depth, Sample C had 2 FPs from adapter/poly-G artifacts, and Sample D had 15 FPs driven by base quality errors. Applying gentle filtering (QUAL < 20 || INFO/DP < 5) completely eliminated false positives in Samples B and C and reduced FPs in Sample D to 1, while incurring only a minimal increase in false negatives (e.g., Sample A FN increased from 125 to 136), resulting in the highest overall F1 score for Sample B (0.9383) and Sample D (0.9848). However, applying stringent filtering (QUAL < 30 || INFO/DP < 10 || INFO/MQ < 40) caused a drastic drop in true positives across all samples (e.g., Sample A FN increased to 228; Sample B FN increased to 653), reducing recall significantly. Filtering is beneficial when the primary objective is high-precision variant discovery (e.g., clinical diagnostics or GWAS follow-up where false positives lead to costly misinterpretations). Conversely, overly stringent filtering is detrimental when maximizing sensitivity is paramount (e.g., population genetics or rare variant discovery in low-coverage sequencing), as strict thresholds discard real biological variants located in low-depth or moderately repetitive regions.
 
 > Pick **two false negatives** and **two false positives**, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.
 
