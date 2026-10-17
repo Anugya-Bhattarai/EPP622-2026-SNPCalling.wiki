@@ -1,4 +1,4 @@
-# Lab Notebook Wiki — Template
+# Lab Notebook Wiki 
 
 **Instructions:** Copy each the template to your own github wiki. You are welcome to break into multiple pages if that makes it easier for you, just keep all the sections.
 
@@ -306,22 +306,36 @@ bcftools filter -e 'QUAL<20 || INFO/DP<5' -Oz -o gentle.vcf.gz snpcalling_projec
 bcftools filter -e 'QUAL<30 || INFO/DP<10 || INFO/MQ<40' -Oz -o stringent.vcf.gz snpcalling_project.raw.vcf.gz
 ```
 
-```bash
-# bcftools stats on gentle
-# bcftools stats on stringent
-```
-
 ### Results
 
-bcftools stats report path and name for gentle filtering: `_______`
+bcftools stats report path and name for gentle filtering: `/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/bcftools/gentle.vcf.gz
+`
 
-bcftools stats report path and name: for stringent filtering: `_______`
+bcftools stats report path and name: for stringent filtering: `/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/bcftools/stringent.vcf.gz`
+
+To get stats in same place
+```
+nano stats.sh
+
+bcftools index -t gentle.vcf.gz
+bcftools index -t stringent.vcf.gz
+
+bcftools stats gentle.vcf.gz > gentle.stats.txt
+bcftools stats stringent.vcf.gz > stringent.stats.txt
+
+grep "^SN" gentle.stats.txt
+grep "^SN" stringent.stats.txt
+
+bash stats.sh
+
+
+```
 
 | VCF | number of SNPs |
 | --- | --- |
-| raw | \- |
-| gentle | \- |
-| stringent | \- |
+| raw | 4920|
+| gentle | 4869 |
+| stringent | 4774 |
 
 ## Step 6: Evaluation Against the Truth Set
 
@@ -329,16 +343,19 @@ bcftools stats report path and name: for stringent filtering: `_______`
 
 Link to the provided evaluate_snps_v4.py and truth_snps.vcf. Find the precision, recall and F1 for gently filtered and stringently filtered SNP sets.
 
-Example of how to run evaluate_snps_v4.py:
+```
+cp /lustre/isaac24/proj/UTK0505/test2/check/evaluate_snps_v4.py .
+cp /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf .
+
+```
+
+evaluate_snps_v4.py:
 
 ```bash
-python3 evaluate_snps_v4.py \
-    --truth truth_snps.vcf --calls <yourvcffile> \
-    --all-samples --tag strict --outdir outdir
-```
+python3 evaluate_snps_v4.py --truth truth_snps.vcf --calls snpcalling_project.raw.vcf.gz --all-samples --tag raw --outdir eval_raw
+python3 evaluate_snps_v4.py --truth truth_snps.vcf --calls gentle.vcf.gz --all-samples --tag gentle --outdir eval_gentle
+python3 evaluate_snps_v4.py --truth truth_snps.vcf --calls stringent.vcf.gz --all-samples --tag strict --outdir eval_stringent
 
-```
-code
 ```
 
 ## Directory structure
@@ -346,25 +363,26 @@ code
 From `this folder` that holds all my analysis, here is the directory structure (paste the output of: `tree .`):
 
 ```
-#output of tree command:
+cat eval_raw/summary_all_runs.tsv eval_gentle/summary_all_runs.tsv eval_stringent/summary_all_runs.tsv
+
 ```
 
 ### Results
 
 | Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A | raw | \- | \- | \- | \- | \- | \- |
-| A | gentle | \- | \- | \- | \- | \- | \- |
-| A | strict | \- | \- | \- | \- | \- | \- |
-| B | raw | \- | \- | \- | \- | \- | \- |
-| B | gentle | \- | \- | \- | \- | \- | \- |
-| B | strict | \- | \- | \- | \- | \- | \- |
-| C | raw | \- | \- | \- | \- | \- | \- |
-| C | gentle | \- | \- | \- | \- | \- | \- |
-| C | strict | \- | \- | \- | \- | \- | \- |
-| D | raw | \- | \- | \- | \- | \- | \- |
-| D | gentle | \- | \- | \- | \- | \- | \- |
-| D | strict | \- | \- | \- | \- | \- | \- |
+| A | raw | 4875 | 0 | 125 | 1.0000 | 0.9750 | 0.9873 |
+| A | gentle | 4864 | 0 | 136 |1.0000 | 0.9728 | 0.9862 | 
+| A | strict | 4772 | 0 | 228| 1.0000 | 0.9544 | 0.9767 |
+| B | raw | 4422 | 23 | 578 | 0.9948 | 0.8844 | 0.9364 |
+| B | gentle | 4419 | 0 | 581 | 1.0000 | 0.8838 | 0.9383 |
+| B | strict | 4347 | 0 | 653 | 1.0000 | 0.8694 | 0.9301 |
+| C | raw | 4871 | 2 | 129 | 0.9996 | 0.9742 | 0.9867 |
+| C | gentle | 4865 | 0 | 135 | 1.0000 | 0.9730 | 0.9863 |
+| C | strict | 4772 | 0 | 228 | 1.0000 | 0.9544 | 0.9767 |
+| D | raw | 4859 | 15 | 141 | 0.9969 | 0.9718 | 0.9842 |
+| D | gentle | 4851 | 1 | 149 | 0.9998 | 0.9702 | 0.9848 |
+| D | strict | 4761 | 0 | 239 | 1.0000 | 0.9522 | 0.9755 |
 
 ## Assignment Analysis - Questions to answer
 
