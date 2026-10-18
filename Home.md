@@ -430,6 +430,40 @@ Screenshot:
 
 
 Explanation: At coordinate NC_001136.10:139,214, raw variant calling identified a candidate heterozygous variant (T -> A). In JBrowse, Sample_A.sorted.bam displays clean reference coverage, whereas Sample_B.sorted.bam shows low local depth with only two overlapping reads supporting the green A mismatch. Because Sample B was sequenced at low overall coverage (~4x mean depth), random sequencing errors on two reads represented a large fraction of local depth, triggering a raw false positive call in snpcalling_project.raw.vcf.gz. Applying gentle filtering (QUAL < 20) successfully eliminated this artifact, as shown by the empty track at this coordinate in gentle.vcf.gz.
+
+### 2. False Positive #2 (FP) — Low-Depth Strand Error
+Sample: Sample B (Raw VCF)
+
+Location: NC_001136.10:801,926 (Ref: T, Alt: C)
+
+Screenshot:
+
+<img width="1920" height="1080" alt="FP 2_ 2026-10-18 12-18-29" src="https://github.com/user-attachments/assets/d81bc919-8735-4ed5-9897-dbde2d08af95" />
+
+Explanation: At coordinate NC_001136.10:801,926, raw calling flagged a T -> C variant situated between two valid biological variants (801,910 and 801,940). In Sample_B.sorted.bam, only two reads contain the blue C mismatch at low local depth. This low-confidence base substitution was called in snpcalling_project.raw.vcf.gz due to insufficient depth penalty in raw calling, but was discarded under gentle filtering (gentle.vcf.gz), demonstrating how basic quality and depth filters purge false positives in low-coverage alignment regions.
+
+### 3. False Negative #1 (FN) — Stochastic Coverage Dropout
+Sample: Sample B (Gentle VCF)
+
+Location: NC_001133.9:8,027 (Ref: A, Alt: G, Truth Genotype: 0/1 heterozygous)
+
+Screenshot:
+<img width="1920" height="1080" alt="FN_1_2026-10-18 12-19-59" src="https://github.com/user-attachments/assets/b51c311a-1a6e-4c9f-95d1-39f917b3043e" />
+
+Explanation: At coordinate NC_001133.9:8,027, a true heterozygous variant exists in the ground truth set (Sample_B_gentle_false_negatives.tsv). Visualizing the alignment tracks in JBrowse reveals that while Sample_A.sorted.bam exhibits high coverage with clear read support for the orange G alternate allele, Sample_B.sorted.bam has a complete coverage dropout (0x depth) across this entire window. Because Sample B was sequenced with low total read depth (321,860 paired reads), random sampling variation left this locus unsequenced, making variant detection for Sample B impossible.
+
+### 4. False Negative #2 (FN) — Local Depth Drop in High-Coverage Sample
+Sample: Sample A (Gentle VCF)
+
+Location: NC_001133.9:160,949 (Ref: G, Alt: A, Truth Genotype: 0/1 heterozygous)
+
+Screenshot:
+<img width="1920" height="1080" alt="FN_2_2026-10-18 12-20-57" src="https://github.com/user-attachments/assets/1aa325b9-f17c-437a-acbe-51508723072e" />
+
+
+Explanation: At coordinate NC_001133.9:160,949, a valid biological SNP defined in truth_snps.vcf (Sample_A_gentle_false_negatives.tsv) was completely missed by the variant caller in both raw and gentle callsets. Inspection of Sample_A.sorted.bam in JBrowse reveals that despite Sample A's high average genome coverage (~20x depth), local coverage drops sharply to a single read carrying the green A mismatch at 160,949. Because allele support fell below the threshold required for candidate variant evaluation, bcftools failed to make a call, producing a false negative driven by localized depth reduction.
+
+
 ## AI Analysis - Pipeline Audit
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
