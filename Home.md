@@ -410,6 +410,26 @@ Filtering represents an inherent trade-off between precision (minimizing false p
 
 > Pick **two false negatives** and **two false positives**, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.
 
+Downloaded the necessary files for jbrowse:
+
+```
+# Executed on local machine terminal to download reference genome, BAM alignments, and VCF callsets
+scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/ref/sacCer3.fa* .
+scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/mapping/Sample_A.sorted.bam* .
+scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/mapping/Sample_B.sorted.bam* .
+scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/bcftools/snpcalling_project.raw.vcf.gz* .
+scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project/bcftools/gentle.vcf.gz* .
+```
+### False Positive #1 (FP) — Low-Coverage Base Call Error
+Sample: Sample B (Raw VCF)
+
+Location: NC_001136.10:139,214 (Ref: T, Alt: A)
+
+Screenshot:
+<img width="1920" height="1080" alt="FP_1_2026-10-18 12-18-02" src="https://github.com/user-attachments/assets/c6c7c537-dc19-40e9-987f-0e12e0ad4c79" />
+
+
+Explanation: At coordinate NC_001136.10:139,214, raw variant calling identified a candidate heterozygous variant (T -> A). In JBrowse, Sample_A.sorted.bam displays clean reference coverage, whereas Sample_B.sorted.bam shows low local depth with only two overlapping reads supporting the green A mismatch. Because Sample B was sequenced at low overall coverage (~4x mean depth), random sequencing errors on two reads represented a large fraction of local depth, triggering a raw false positive call in snpcalling_project.raw.vcf.gz. Applying gentle filtering (QUAL < 20) successfully eliminated this artifact, as shown by the empty track at this coordinate in gentle.vcf.gz.
 ## AI Analysis - Pipeline Audit
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
