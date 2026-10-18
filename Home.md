@@ -452,20 +452,28 @@ scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/sn
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
 
-Model used:
+Model used:Claude Opus 5 (High effort): done from claude in my scratch space.
 
-Date generated:
+Date generated:2026-09-17
 
 Exact prompt:
+The following task is for a different project than I am currently working on right now. Write me a complete short-read SNP calling pipeline for a haploid fungal genome, starting from paired end FASTQ and ending at a filtered VCF. PLease save the pipeline as a single md file inside the research_plan directory as 622_snp_calling_pipeline. Do not run the pipeline, give me complete annotations and in language that I prefer. 
 
 Minimum one paragraph each.
 
 > Three things it got right.
 
+The pipeline uses ploidy --1 which is true for haploid organisms which was not used in our case due to the diploid nature of the simulated reads. The pipeline performs joint genotyping that allows higher confidence in the variant called. Third, the documentation of software version and a snakemake workflow makes the whole pipeline reproducible. 
+
 > Three things you don't understand and would want to learn more about before using. Or do you understand all of it? If so be ready to answer questions about it.
 
+The pipeline uses GATK caller whereas I am now familiar with bcftools and thus the whole variant calling process, filtering matrices, quality assessment steps used is something that I would like to learn further about. 
+
 > How specifically would you assess the results of this pipeline for accuracy?
+Assessing the pipeline output versus my own pipeline output and against a ground truth set is one way I would be able to access the pipeline accuracy. I can also randomly select candidate false positives and false negatives, alongside the VCF tracks into JBrowse or IGV to manually inspect read alignments for mapping artifacts, strand bias, or coverage dropouts.
 
 > What did the labs teach you that turned out to matter for evaluating the AI-generated code?
 
+
 > What is the value of learning about a computational genomics task before using AI for it — or is there none?
+Understanding the basic biology of the organism that we are dealing with and the main tools, their limitations, their main working principles is very important before using AI, because that allows us to decide on data specific toolset, can help validate the AI generated workflows. In certain cases, the computational biology knowledge also helps to simply the task as compared to very complicated workflow suggested by AI. 
