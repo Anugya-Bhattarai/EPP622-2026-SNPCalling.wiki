@@ -448,7 +448,7 @@ scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/sn
   <img src="https://github.com/user-attachments/assets/1aa325b9-f17c-437a-acbe-51508723072e" width="100%" alt="Sample A False Negative 2" />
 * **Explanation:** At coordinate `NC_001133.9:160,949`, a valid biological SNP defined in `truth_snps.vcf` (`Sample_A_gentle_false_negatives.tsv`) was completely missed by the variant caller in both raw and gentle callsets. Inspection of `Sample_A.sorted.bam` in JBrowse reveals that despite Sample A's high average genome coverage (~20x depth), local coverage drops sharply to a single read carrying the green `A` mismatch at `160,949`. Because allele support fell below the threshold required for candidate variant evaluation, `bcftools` failed to make a call, producing a false negative driven by localized depth reduction.
 
-[## AI Analysis - Pipeline Audit]
+[ ## AI Analysis - Pipeline Audit ]
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
 
