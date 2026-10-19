@@ -462,11 +462,9 @@ The following task is for a different project than I am currently working on rig
 Minimum one paragraph each.
 
 > Three things it got right.
-
 The pipeline uses ploidy --1 which is true for haploid organisms which was not used in our case due to the diploid nature of the simulated reads. The pipeline performs joint genotyping that allows higher confidence in the variant called. Third, the documentation of software version and a snakemake workflow makes the whole pipeline reproducible. 
 
 > Three things you don't understand and would want to learn more about before using. Or do you understand all of it? If so be ready to answer questions about it.
-
 The pipeline uses GATK caller whereas I am now familiar with bcftools and thus the whole variant calling process, filtering matrices, quality assessment steps used is something that I would like to learn further about. 
 
 > How specifically would you assess the results of this pipeline for accuracy?
