@@ -459,8 +459,6 @@ Date generated:2026-09-17
 Exact prompt:
 The following task is for a different project than I am currently working on right now. Write me a complete short-read SNP calling pipeline for a haploid fungal genome, starting from paired end FASTQ and ending at a filtered VCF. PLease save the pipeline as a single md file inside the research_plan directory as 622_snp_calling_pipeline. Do not run the pipeline, give me complete annotations and in language that I prefer. 
 
-Minimum one paragraph each.
-
 > Three things it got right.
 The pipeline uses ploidy --1 which is true for haploid organisms which was not used in our case due to the diploid nature of the simulated reads. The pipeline performs joint genotyping that allows higher confidence in the variant called. Third, the documentation of software version and a snakemake workflow makes the whole pipeline reproducible. 
 
