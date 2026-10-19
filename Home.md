@@ -448,7 +448,7 @@ scp abhatt18@sphinx.ag.utk.edu:/lustre/isaac24/proj/UTK0505/abhatt18/analyses/sn
   <img src="https://github.com/user-attachments/assets/1aa325b9-f17c-437a-acbe-51508723072e" width="100%" alt="Sample A False Negative 2" />
 * **Explanation:** At coordinate `NC_001133.9:160,949`, a valid biological SNP defined in `truth_snps.vcf` (`Sample_A_gentle_false_negatives.tsv`) was completely missed by the variant caller in both raw and gentle callsets. Inspection of `Sample_A.sorted.bam` in JBrowse reveals that despite Sample A's high average genome coverage (~20x depth), local coverage drops sharply to a single read carrying the green `A` mismatch at `160,949`. Because allele support fell below the threshold required for candidate variant evaluation, `bcftools` failed to make a call, producing a false negative driven by localized depth reduction.
 
-## AI Analysis - Pipeline Audit
+[## AI Analysis - Pipeline Audit]
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
 
@@ -473,7 +473,7 @@ The pipeline uses GATK caller whereas I am now familiar with bcftools and thus t
 Assessing the pipeline output versus my own pipeline output and against a ground truth set is one way I would be able to access the pipeline accuracy. I can also randomly select candidate false positives and false negatives, alongside the VCF tracks into JBrowse or IGV to manually inspect read alignments for mapping artifacts, strand bias, or coverage dropouts.
 
 > What did the labs teach you that turned out to matter for evaluating the AI-generated code?
-
+From the labs, I learnt to use evaluation matrices and use ground truth data if available to compare against the AI generated codes. Having basic idea of what each tools requires, what output it produces helps to evaluate if there are additional jargons used in AI codes. 
 
 > What is the value of learning about a computational genomics task before using AI for it — or is there none?
 Understanding the basic biology of the organism that we are dealing with and the main tools, their limitations, their main working principles is very important before using AI, because that allows us to decide on data specific toolset, can help validate the AI generated workflows. In certain cases, the computational biology knowledge also helps to simply the task as compared to very complicated workflow suggested by AI. 
