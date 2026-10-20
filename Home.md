@@ -102,7 +102,7 @@ echo $basename
 
 # Run fastp with automatic adapter detection and polyG tail trimming
 fastp --in1 ${basename}_R1.fastq.gz \
---out1 fastp_trimmed/${basename}_R1.trimmed.fastq.gz \  #directed to trimmed folder
+--out1 fastp_trimmed/${basename}_R1.trimmed.fastq.gz \  
 --in2 ${basename}_R2.fastq.gz \
 --out2 fastp_trimmed/${basename}_R2.trimmed.fastq.gz \
 --detect_adapter_for_pe \
@@ -374,8 +374,174 @@ python3 evaluate_snps_v4.py --truth truth_snps.vcf --calls stringent.vcf.gz --al
 From `this folder` that holds all my analysis, here is the directory structure (paste the output of: `tree .`):
 
 ```
-# Display output benchmarking summary tables
-cat eval_raw/summary_all_runs.tsv eval_gentle/summary_all_runs.tsv eval_stringent/summary_all_runs.tsv
+/lustre/isaac24/proj/UTK0505/abhatt18/analyses/snpcalling_project$ tree .
+.
+├── bcftools
+│   ├── bam_list.txt
+│   ├── eval_gentle
+│   │   ├── Sample_A_gentle_false_negatives.tsv
+│   │   ├── Sample_A_gentle_false_positives.tsv
+│   │   ├── Sample_A_gentle_genotype_confusion.tsv
+│   │   ├── Sample_B_gentle_false_negatives.tsv
+│   │   ├── Sample_B_gentle_false_positives.tsv
+│   │   ├── Sample_B_gentle_genotype_confusion.tsv
+│   │   ├── Sample_C_gentle_false_negatives.tsv
+│   │   ├── Sample_C_gentle_false_positives.tsv
+│   │   ├── Sample_C_gentle_genotype_confusion.tsv
+│   │   ├── Sample_D_gentle_false_negatives.tsv
+│   │   ├── Sample_D_gentle_false_positives.tsv
+│   │   ├── Sample_D_gentle_genotype_confusion.tsv
+│   │   └── summary_all_runs.tsv
+│   ├── eval_raw
+│   │   ├── Sample_A_raw_false_negatives.tsv
+│   │   ├── Sample_A_raw_false_positives.tsv
+│   │   ├── Sample_A_raw_genotype_confusion.tsv
+│   │   ├── Sample_B_raw_false_negatives.tsv
+│   │   ├── Sample_B_raw_false_positives.tsv
+│   │   ├── Sample_B_raw_genotype_confusion.tsv
+│   │   ├── Sample_C_raw_false_negatives.tsv
+│   │   ├── Sample_C_raw_false_positives.tsv
+│   │   ├── Sample_C_raw_genotype_confusion.tsv
+│   │   ├── Sample_D_raw_false_negatives.tsv
+│   │   ├── Sample_D_raw_false_positives.tsv
+│   │   ├── Sample_D_raw_genotype_confusion.tsv
+│   │   └── summary_all_runs.tsv
+│   ├── eval_stringent
+│   │   ├── Sample_A_strict_false_negatives.tsv
+│   │   ├── Sample_A_strict_false_positives.tsv
+│   │   ├── Sample_A_strict_genotype_confusion.tsv
+│   │   ├── Sample_B_strict_false_negatives.tsv
+│   │   ├── Sample_B_strict_false_positives.tsv
+│   │   ├── Sample_B_strict_genotype_confusion.tsv
+│   │   ├── Sample_C_strict_false_negatives.tsv
+│   │   ├── Sample_C_strict_false_positives.tsv
+│   │   ├── Sample_C_strict_genotype_confusion.tsv
+│   │   ├── Sample_D_strict_false_negatives.tsv
+│   │   ├── Sample_D_strict_false_positives.tsv
+│   │   ├── Sample_D_strict_genotype_confusion.tsv
+│   │   └── summary_all_runs.tsv
+│   ├── evaluate_snps_v4.py
+│   ├── gentle.stats.txt
+│   ├── gentle.vcf.gz
+│   ├── gentle.vcf.gz.tbi
+│   ├── snpcalling_project.raw.stats.txt
+│   ├── snpcalling_project.raw.vcf.gz
+│   ├── snpcalling_project.raw.vcf.gz.tbi
+│   ├── stats.sh
+│   ├── stringent.stats.txt
+│   ├── stringent.vcf.gz
+│   ├── stringent.vcf.gz.tbi
+│   ├── truth_snps.vcf
+│   ├── truth_snps.vcf.gz
+│   └── variant_calling.sh
+├── fastp
+│   ├── fastp.sh
+│   ├── fastp_trimmed
+│   │   ├── fastqc_trimmed.sh
+│   │   ├── multiqc_data
+│   │   │   ├── multiqc_fastqc.txt
+│   │   │   ├── multiqc_general_stats.txt
+│   │   │   ├── multiqc.log
+│   │   │   └── multiqc_sources.txt
+│   │   ├── multiqc_report_trimmed.html
+│   │   ├── Sample_A.fastp.html
+│   │   ├── Sample_A.fastp.json
+│   │   ├── Sample_A_R1.trimmed_fastqc.html
+│   │   ├── Sample_A_R1.trimmed_fastqc.zip
+│   │   ├── Sample_A_R1.trimmed.fastq.gz
+│   │   ├── Sample_A_R2.trimmed_fastqc.html
+│   │   ├── Sample_A_R2.trimmed_fastqc.zip
+│   │   ├── Sample_A_R2.trimmed.fastq.gz
+│   │   ├── Sample_B.fastp.html
+│   │   ├── Sample_B.fastp.json
+│   │   ├── Sample_B_R1.trimmed_fastqc.html
+│   │   ├── Sample_B_R1.trimmed_fastqc.zip
+│   │   ├── Sample_B_R1.trimmed.fastq.gz
+│   │   ├── Sample_B_R2.trimmed_fastqc.html
+│   │   ├── Sample_B_R2.trimmed_fastqc.zip
+│   │   ├── Sample_B_R2.trimmed.fastq.gz
+│   │   ├── Sample_C.fastp.html
+│   │   ├── Sample_C.fastp.json
+│   │   ├── Sample_C_R1.trimmed_fastqc.html
+│   │   ├── Sample_C_R1.trimmed_fastqc.zip
+│   │   ├── Sample_C_R1.trimmed.fastq.gz
+│   │   ├── Sample_C_R2.trimmed_fastqc.html
+│   │   ├── Sample_C_R2.trimmed_fastqc.zip
+│   │   ├── Sample_C_R2.trimmed.fastq.gz
+│   │   ├── Sample_D.fastp.html
+│   │   ├── Sample_D.fastp.json
+│   │   ├── Sample_D_R1.trimmed_fastqc.html
+│   │   ├── Sample_D_R1.trimmed_fastqc.zip
+│   │   ├── Sample_D_R1.trimmed.fastq.gz
+│   │   ├── Sample_D_R2.trimmed_fastqc.html
+│   │   ├── Sample_D_R2.trimmed_fastqc.zip
+│   │   └── Sample_D_R2.trimmed.fastq.gz
+│   ├── Sample_A_R1.fastq.gz -> ../reads/Sample_A_R1.fastq.gz
+│   ├── Sample_A_R2.fastq.gz -> ../reads/Sample_A_R2.fastq.gz
+│   ├── Sample_B_R1.fastq.gz -> ../reads/Sample_B_R1.fastq.gz
+│   ├── Sample_B_R2.fastq.gz -> ../reads/Sample_B_R2.fastq.gz
+│   ├── Sample_C_R1.fastq.gz -> ../reads/Sample_C_R1.fastq.gz
+│   ├── Sample_C_R2.fastq.gz -> ../reads/Sample_C_R2.fastq.gz
+│   ├── Sample_D_R1.fastq.gz -> ../reads/Sample_D_R1.fastq.gz
+│   └── Sample_D_R2.fastq.gz -> ../reads/Sample_D_R2.fastq.gz
+├── fastqc
+│   ├── fastqc.sh
+│   ├── multiqc_data
+│   │   ├── multiqc_fastqc.txt
+│   │   ├── multiqc_general_stats.txt
+│   │   ├── multiqc.log
+│   │   └── multiqc_sources.txt
+│   ├── multiqc_report.html
+│   ├── Sample_A_R1_fastqc.html
+│   ├── Sample_A_R1_fastqc.zip
+│   ├── Sample_A_R2_fastqc.html
+│   ├── Sample_A_R2_fastqc.zip
+│   ├── Sample_B_R1_fastqc.html
+│   ├── Sample_B_R1_fastqc.zip
+│   ├── Sample_B_R2_fastqc.html
+│   ├── Sample_B_R2_fastqc.zip
+│   ├── Sample_C_R1_fastqc.html
+│   ├── Sample_C_R1_fastqc.zip
+│   ├── Sample_C_R2_fastqc.html
+│   ├── Sample_C_R2_fastqc.zip
+│   ├── Sample_D_R1_fastqc.html
+│   ├── Sample_D_R1_fastqc.zip
+│   ├── Sample_D_R2_fastqc.html
+│   └── Sample_D_R2_fastqc.zip
+├── mapping
+│   ├── bwamem.sh
+│   ├── multiqc_bwamem_report.html
+│   ├── multiqc_data
+│   │   ├── multiqc_general_stats.txt
+│   │   ├── multiqc.log
+│   │   ├── multiqc_samtools_flagstat.txt
+│   │   ├── multiqc_samtools_stats.txt
+│   │   └── multiqc_sources.txt
+│   ├── multiqc.sh
+│   ├── Sample_A.coverage.txt
+│   ├── Sample_A.flagstat.txt
+│   ├── Sample_A.sorted.bam
+│   ├── Sample_A.sorted.bam.bai
+│   ├── Sample_A.stats.txt
+│   ├── Sample_B.coverage.txt
+│   ├── Sample_B.flagstat.txt
+│   ├── Sample_B.sorted.bam
+│   ├── Sample_B.sorted.bam.bai
+│   ├── Sample_B.stats.txt
+│   ├── Sample_C.coverage.txt
+│   ├── Sample_C.flagstat.txt
+│   ├── Sample_C.sorted.bam
+│   ├── Sample_C.sorted.bam.bai
+│   ├── Sample_C.stats.txt
+│   ├── Sample_D.coverage.txt
+│   ├── Sample_D.flagstat.txt
+│   ├── Sample_D.sorted.bam
+│   ├── Sample_D.sorted.bam.bai
+│   └── Sample_D.stats.txt
+├── reads -> /lustre/isaac24/proj/UTK0505/test2/reads
+└── ref -> /lustre/isaac24/proj/UTK0505/test2/ref
+
+13 directories, 151 files
 
 ```
 
